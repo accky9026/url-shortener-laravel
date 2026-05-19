@@ -1,499 +1,160 @@
 {
-  "info": {
-    "name": "URL Shortener API",
-    "_postman_id": "url-shortener-collection",
-    "description": "Complete API collection for URL Shortener service built with Laravel 10 + Sanctum",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-  },
-  "variable": [
-    { "key": "base_url", "value": "http://localhost:8000/api" },
-    { "key": "token", "value": "" },
-    { "key": "company_id", "value": "" },
-    { "key": "invitation_token", "value": "" }
-  ],
-  "item": [
-    {
-      "name": "Auth",
-      "item": [
-        {
-          "name": "Login (SuperAdmin)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "var json = pm.response.json();",
-                  "if(json.token){ pm.collectionVariables.set('token', json.token); }",
-                  "pm.test('Login successful', () => pm.response.to.have.status(200));",
-                  "pm.test('Token returned', () => pm.expect(json.token).to.be.a('string'));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"superadmin@urlshortener.com\",\n  \"password\": \"SuperAdmin@123\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] }
-          }
-        },
-        {
-          "name": "Login (Any User)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "var json = pm.response.json();",
-                  "if(json.token){ pm.collectionVariables.set('token', json.token); }"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"password\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] }
-          }
-        },
-        {
-          "name": "Get Current User (Me)",
-          "request": {
-            "method": "GET",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "url": { "raw": "{{base_url}}/auth/me", "host": ["{{base_url}}"], "path": ["auth", "me"] }
-          }
-        },
-        {
-          "name": "Logout",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "url": { "raw": "{{base_url}}/auth/logout", "host": ["{{base_url}}"], "path": ["auth", "logout"] }
-          }
-        }
-      ]
-    },
-    {
-      "name": "Companies (SuperAdmin only)",
-      "item": [
-        {
-          "name": "List All Companies",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "var json = pm.response.json();",
-                  "if(json.length > 0){ pm.collectionVariables.set('company_id', json[0].id); }",
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "url": { "raw": "{{base_url}}/companies", "host": ["{{base_url}}"], "path": ["companies"] }
-          }
-        },
-        {
-          "name": "Create Company",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "var json = pm.response.json();",
-                  "if(json.company){ pm.collectionVariables.set('company_id', json.company.id); }",
-                  "pm.test('Created 201', () => pm.response.to.have.status(201));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Acme Corporation\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": { "raw": "{{base_url}}/companies", "host": ["{{base_url}}"], "path": ["companies"] }
-          }
-        },
-        {
-          "name": "Get Company",
-          "request": {
-            "method": "GET",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "url": { "raw": "{{base_url}}/companies/{{company_id}}", "host": ["{{base_url}}"], "path": ["companies", "{{company_id}}"] }
-          }
-        },
-        {
-          "name": "Delete Company",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "url": { "raw": "{{base_url}}/companies/{{company_id}}", "host": ["{{base_url}}"], "path": ["companies", "{{company_id}}"] }
-          }
-        }
-      ]
-    },
-    {
-      "name": "Invitations",
-      "item": [
-        {
-          "name": "List Invitations",
-          "request": {
-            "method": "GET",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "url": { "raw": "{{base_url}}/invitations", "host": ["{{base_url}}"], "path": ["invitations"] }
-          }
-        },
-        {
-          "name": "Send Invitation (SuperAdmin → Sales)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "var json = pm.response.json();",
-                  "if(json.invitation){ pm.collectionVariables.set('invitation_token', json.invitation.token); }",
-                  "pm.test('Invitation sent 201', () => pm.response.to.have.status(201));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"newsales@example.com\",\n  \"role\": \"sales\",\n  \"company_id\": {{company_id}}\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": { "raw": "{{base_url}}/invitations", "host": ["{{base_url}}"], "path": ["invitations"] }
-          }
-        },
-        {
-          "name": "Send Invitation (Admin → Sales) [Admin token required]",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"newsales2@example.com\",\n  \"role\": \"sales\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": { "raw": "{{base_url}}/invitations", "host": ["{{base_url}}"], "path": ["invitations"] }
-          }
-        },
-        {
-          "name": "[SHOULD FAIL] SuperAdmin invites Admin",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Should return 403', () => pm.response.to.have.status(403));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"newadmin@example.com\",\n  \"role\": \"admin\",\n  \"company_id\": {{company_id}}\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": { "raw": "{{base_url}}/invitations", "host": ["{{base_url}}"], "path": ["invitations"] }
-          }
-        },
-        {
-          "name": "[SHOULD FAIL] Admin invites Member",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Should return 403', () => pm.response.to.have.status(403));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"newmember@example.com\",\n  \"role\": \"member\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": { "raw": "{{base_url}}/invitations", "host": ["{{base_url}}"], "path": ["invitations"] }
-          }
-        },
-        {
-          "name": "Accept Invitation (Public)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"New Sales User\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": { "raw": "{{base_url}}/invitations/accept/{{invitation_token}}", "host": ["{{base_url}}"], "path": ["invitations", "accept", "{{invitation_token}}"] }
-          }
-        },
-        {
-          "name": "Cancel Invitation",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "url": { "raw": "{{base_url}}/invitations/1", "host": ["{{base_url}}"], "path": ["invitations", "1"] }
-          }
-        }
-      ]
-    },
-    {
-      "name": "Short URLs",
-      "item": [
-        {
-          "name": "List Short URLs (Admin - sees other companies)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status 200 or 403', () => {",
-                  "  pm.expect([200, 403]).to.include(pm.response.code);",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "url": { "raw": "{{base_url}}/short-urls", "host": ["{{base_url}}"], "path": ["short-urls"] }
-          }
-        },
-        {
-          "name": "Create Short URL (Sales/Manager only)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status 201 or 403', () => {",
-                  "  pm.expect([201, 403]).to.include(pm.response.code);",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"original_url\": \"https://www.google.com/search?q=laravel+url+shortener\",\n  \"title\": \"Google Search\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": { "raw": "{{base_url}}/short-urls", "host": ["{{base_url}}"], "path": ["short-urls"] }
-          }
-        },
-        {
-          "name": "[SHOULD FAIL] Admin creates Short URL",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Should return 403', () => pm.response.to.have.status(403));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"original_url\": \"https://example.com\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": { "raw": "{{base_url}}/short-urls", "host": ["{{base_url}}"], "path": ["short-urls"] }
-          }
-        },
-        {
-          "name": "[SHOULD FAIL] SuperAdmin views Short URLs",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Should return 403', () => pm.response.to.have.status(403));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "url": { "raw": "{{base_url}}/short-urls", "host": ["{{base_url}}"], "path": ["short-urls"] }
-          }
-        },
-        {
-          "name": "Get Short URL by ID",
-          "request": {
-            "method": "GET",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "url": { "raw": "{{base_url}}/short-urls/1", "host": ["{{base_url}}"], "path": ["short-urls", "1"] }
-          }
-        },
-        {
-          "name": "Update Short URL",
-          "request": {
-            "method": "PUT",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Updated Title\",\n  \"original_url\": \"https://www.updated-url.com\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": { "raw": "{{base_url}}/short-urls/1", "host": ["{{base_url}}"], "path": ["short-urls", "1"] }
-          }
-        },
-        {
-          "name": "Delete Short URL",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "url": { "raw": "{{base_url}}/short-urls/1", "host": ["{{base_url}}"], "path": ["short-urls", "1"] }
-          }
-        },
-        {
-          "name": "Resolve Short URL (Authenticated)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Has original_url', () => pm.expect(pm.response.json().original_url).to.be.a('string'));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "url": { "raw": "{{base_url}}/resolve/ABC123", "host": ["{{base_url}}"], "path": ["resolve", "ABC123"] }
-          }
-        },
-        {
-          "name": "[SHOULD FAIL] Resolve Short URL (Public/Unauthenticated)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Should return 401 - not publicly resolvable', () => pm.response.to.have.status(401));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": { "raw": "{{base_url}}/resolve/ABC123", "host": ["{{base_url}}"], "path": ["resolve", "ABC123"] }
-          }
-        }
-      ]
+  Login Curl----------------------------------
+
+curl --location 'http://127.0.0.1:8000/api/auth/login' \
+--header 'Accept: application/json' \
+--header 'Content-Type: application/json' \
+--header 'Cookie: XSRF-TOKEN=eyJpdiI6ImdDd3pCbUYwbS8rK3dOS2NYbFdvNlE9PSIsInZhbHVlIjoieDVYVzlJUjlOVHpBUU10TUNQelkrc0pNTW1oNzZDdXRTUGxUbi9YRFlmRDkxYmc0aWxBbXhobUpXdlRqUWhGSHcrOTdOTUc0cloweXpFdWJ5dmhmUkpzOWZnaDdZRWNSN2JQTm9tSS9YNkF2MVdEUmo4WjdrQ044VytoVVBieVUiLCJtYWMiOiI4ZGNmMGMwOTM4OGVmMDVjZGYzYjViNmVlNWIwYTkzZmUyOWFmZWU4NDVjYjhkZGViMjQ4YWI0MzRkZmM2ODQyIiwidGFnIjoiIn0%3D; url_shortener_session=eyJpdiI6ImErTmVVbllEVkY0WGY1aE1pV1ZkOVE9PSIsInZhbHVlIjoieFUwUU5GM2xhRVZZSm1QUWhBUmhOWTh1N3FhQm5sSW1FcmpuRVpPZW8vczI1bWxMaFljQWI5WC9paXVvVURqTW9DZHlRcmZRVENLYm9MZnhCU2xMMHJXYVFrdWFnU1lOb1RIRGlURStvWk1lalI5bE4wVk8yN0cxQ3VmanR3V0IiLCJtYWMiOiIxZTQzYjBiMDQ2NGU5ODA0Y2ZlYTk3YTIxYTM0MTJlMzZkZDg1NDIyMDU3ZDZmMTNjZTVhZWM1NDk0YTIyMDUzIiwidGFnIjoiIn0%3D' \
+--data-raw '{
+    "email": "superadmin@urlshortener.com",
+    "password": "SuperAdmin@123"
+}'
+
+Login Curl---------------------------------- Response 
+
+{
+    "message": "Login successful.",
+    "token": "2|jqpLgqkBRSPEEVR8odr0vu0YHgJg4WkPVPR5ZaPcbb9869e7",
+    "user": {
+        "id": 1,
+        "name": "Super Admin",
+        "email": "superadmin@urlshortener.com",
+        "role": "superadmin",
+        "company_id": null,
+        "company": null
     }
-  ]
+}
+
+Company Create Api ---
+curl --location 'http://127.0.0.1:8000/api/companies' \
+--header 'Accept: application/json' \
+--header 'Authorization: Bearer 2|jqpLgqkBRSPEEVR8odr0vu0YHgJg4WkPVPR5ZaPcbb9869e7' \
+--header 'Content-Type: application/json' \
+--header 'Cookie: XSRF-TOKEN=eyJpdiI6ImdDd3pCbUYwbS8rK3dOS2NYbFdvNlE9PSIsInZhbHVlIjoieDVYVzlJUjlOVHpBUU10TUNQelkrc0pNTW1oNzZDdXRTUGxUbi9YRFlmRDkxYmc0aWxBbXhobUpXdlRqUWhGSHcrOTdOTUc0cloweXpFdWJ5dmhmUkpzOWZnaDdZRWNSN2JQTm9tSS9YNkF2MVdEUmo4WjdrQ044VytoVVBieVUiLCJtYWMiOiI4ZGNmMGMwOTM4OGVmMDVjZGYzYjViNmVlNWIwYTkzZmUyOWFmZWU4NDVjYjhkZGViMjQ4YWI0MzRkZmM2ODQyIiwidGFnIjoiIn0%3D; url_shortener_session=eyJpdiI6ImErTmVVbllEVkY0WGY1aE1pV1ZkOVE9PSIsInZhbHVlIjoieFUwUU5GM2xhRVZZSm1QUWhBUmhOWTh1N3FhQm5sSW1FcmpuRVpPZW8vczI1bWxMaFljQWI5WC9paXVvVURqTW9DZHlRcmZRVENLYm9MZnhCU2xMMHJXYVFrdWFnU1lOb1RIRGlURStvWk1lalI5bE4wVk8yN0cxQ3VmanR3V0IiLCJtYWMiOiIxZTQzYjBiMDQ2NGU5ODA0Y2ZlYTk3YTIxYTM0MTJlMzZkZDg1NDIyMDU3ZDZmMTNjZTVhZWM1NDk0YTIyMDUzIiwidGFnIjoiIn0%3D' \
+--data '{
+  "name": "Test Company"
+}'
+
+
+Response-: {
+    "message": "Company created successfully.",
+    "company": {
+        "name": "Test Company",
+        "slug": "test-company",
+        "updated_at": "2026-05-19T13:54:27.000000Z",
+        "created_at": "2026-05-19T13:54:27.000000Z",
+        "id": 1
+    }
+}
+
+Send Invitation Api  -------------------------------------------------------------------------------
+curl --location 'http://127.0.0.1:8000/api/invitations' \
+--header 'Accept: application/json' \
+--header 'Authorization: Bearer 2|jqpLgqkBRSPEEVR8odr0vu0YHgJg4WkPVPR5ZaPcbb9869e7' \
+--header 'Content-Type: application/json' \
+--header 'Cookie: XSRF-TOKEN=eyJpdiI6ImdDd3pCbUYwbS8rK3dOS2NYbFdvNlE9PSIsInZhbHVlIjoieDVYVzlJUjlOVHpBUU10TUNQelkrc0pNTW1oNzZDdXRTUGxUbi9YRFlmRDkxYmc0aWxBbXhobUpXdlRqUWhGSHcrOTdOTUc0cloweXpFdWJ5dmhmUkpzOWZnaDdZRWNSN2JQTm9tSS9YNkF2MVdEUmo4WjdrQ044VytoVVBieVUiLCJtYWMiOiI4ZGNmMGMwOTM4OGVmMDVjZGYzYjViNmVlNWIwYTkzZmUyOWFmZWU4NDVjYjhkZGViMjQ4YWI0MzRkZmM2ODQyIiwidGFnIjoiIn0%3D; url_shortener_session=eyJpdiI6ImErTmVVbllEVkY0WGY1aE1pV1ZkOVE9PSIsInZhbHVlIjoieFUwUU5GM2xhRVZZSm1QUWhBUmhOWTh1N3FhQm5sSW1FcmpuRVpPZW8vczI1bWxMaFljQWI5WC9paXVvVURqTW9DZHlRcmZRVENLYm9MZnhCU2xMMHJXYVFrdWFnU1lOb1RIRGlURStvWk1lalI5bE4wVk8yN0cxQ3VmanR3V0IiLCJtYWMiOiIxZTQzYjBiMDQ2NGU5ODA0Y2ZlYTk3YTIxYTM0MTJlMzZkZDg1NDIyMDU3ZDZmMTNjZTVhZWM1NDk0YTIyMDUzIiwidGFnIjoiIn0%3D' \
+--data-raw '{
+  "email": "user1@test.com",
+  "role": "sales",
+  "company_id": 1
+}'
+
+Response -: {
+    "message": "Invitation sent successfully.",
+    "invitation": {
+        "id": 1,
+        "email": "user1@test.com",
+        "role": "sales",
+        "company_id": 1,
+        "token": "D9Mo9QXD6QYZOM4dS1gp2AEmFROVoBmUlq3LDFeYKtb7UvlZTQvO3kQgpDWyzrTb",
+        "expires_at": "2026-05-26T13:57:21.000000Z",
+        "accept_url": "http://127.0.0.1:8000/api/invitations/accept/D9Mo9QXD6QYZOM4dS1gp2AEmFROVoBmUlq3LDFeYKtb7UvlZTQvO3kQgpDWyzrTb"
+    }
+}
+
+Accept Invitation----------------------------------------------------------------------------------
+
+curl --location 'http://127.0.0.1:8000/api/invitations/accept/D9Mo9QXD6QYZOM4dS1gp2AEmFROVoBmUlq3LDFeYKtb7UvlZTQvO3kQgpDWyzrTb' \
+--header 'Accept: application/json' \
+--header 'Content-Type: application/json' \
+--header 'Cookie: XSRF-TOKEN=eyJpdiI6ImdDd3pCbUYwbS8rK3dOS2NYbFdvNlE9PSIsInZhbHVlIjoieDVYVzlJUjlOVHpBUU10TUNQelkrc0pNTW1oNzZDdXRTUGxUbi9YRFlmRDkxYmc0aWxBbXhobUpXdlRqUWhGSHcrOTdOTUc0cloweXpFdWJ5dmhmUkpzOWZnaDdZRWNSN2JQTm9tSS9YNkF2MVdEUmo4WjdrQ044VytoVVBieVUiLCJtYWMiOiI4ZGNmMGMwOTM4OGVmMDVjZGYzYjViNmVlNWIwYTkzZmUyOWFmZWU4NDVjYjhkZGViMjQ4YWI0MzRkZmM2ODQyIiwidGFnIjoiIn0%3D; url_shortener_session=eyJpdiI6ImErTmVVbllEVkY0WGY1aE1pV1ZkOVE9PSIsInZhbHVlIjoieFUwUU5GM2xhRVZZSm1QUWhBUmhOWTh1N3FhQm5sSW1FcmpuRVpPZW8vczI1bWxMaFljQWI5WC9paXVvVURqTW9DZHlRcmZRVENLYm9MZnhCU2xMMHJXYVFrdWFnU1lOb1RIRGlURStvWk1lalI5bE4wVk8yN0cxQ3VmanR3V0IiLCJtYWMiOiIxZTQzYjBiMDQ2NGU5ODA0Y2ZlYTk3YTIxYTM0MTJlMzZkZDg1NDIyMDU3ZDZmMTNjZTVhZWM1NDk0YTIyMDUzIiwidGFnIjoiIn0%3D' \
+--data '{
+  "name": "User One",
+  "password": "12345678",
+   "password_confirmation": "12345678"
+}'
+
+Resposne-: 
+{
+    "message": "Invitation accepted. Account created.",
+    "token": "3|pjfR7KQsQGtP3xm1IliajGOAGqbpGjynYKuUNN4Qed614178",
+    "user": {
+        "id": 2,
+        "name": "User One",
+        "email": "user1@test.com",
+        "role": "sales"
+    }
+}
+
+New user login ------------------------------------------------------------------------------------
+
+
+curl --location 'http://127.0.0.1:8000/api/auth/login' \
+--header 'Accept: application/json' \
+--header 'Content-Type: application/json' \
+--header 'Cookie: XSRF-TOKEN=eyJpdiI6ImdDd3pCbUYwbS8rK3dOS2NYbFdvNlE9PSIsInZhbHVlIjoieDVYVzlJUjlOVHpBUU10TUNQelkrc0pNTW1oNzZDdXRTUGxUbi9YRFlmRDkxYmc0aWxBbXhobUpXdlRqUWhGSHcrOTdOTUc0cloweXpFdWJ5dmhmUkpzOWZnaDdZRWNSN2JQTm9tSS9YNkF2MVdEUmo4WjdrQ044VytoVVBieVUiLCJtYWMiOiI4ZGNmMGMwOTM4OGVmMDVjZGYzYjViNmVlNWIwYTkzZmUyOWFmZWU4NDVjYjhkZGViMjQ4YWI0MzRkZmM2ODQyIiwidGFnIjoiIn0%3D; url_shortener_session=eyJpdiI6ImErTmVVbllEVkY0WGY1aE1pV1ZkOVE9PSIsInZhbHVlIjoieFUwUU5GM2xhRVZZSm1QUWhBUmhOWTh1N3FhQm5sSW1FcmpuRVpPZW8vczI1bWxMaFljQWI5WC9paXVvVURqTW9DZHlRcmZRVENLYm9MZnhCU2xMMHJXYVFrdWFnU1lOb1RIRGlURStvWk1lalI5bE4wVk8yN0cxQ3VmanR3V0IiLCJtYWMiOiIxZTQzYjBiMDQ2NGU5ODA0Y2ZlYTk3YTIxYTM0MTJlMzZkZDg1NDIyMDU3ZDZmMTNjZTVhZWM1NDk0YTIyMDUzIiwidGFnIjoiIn0%3D' \
+--data-raw '{
+  "email": "user1@test.com",
+  "password": "12345678"
+}'
+
+Response -: 
+
+{
+    "message": "Login successful.",
+    "token": "4|5d3ifdBUebSJEhoWmp4sajrkhK6VJwMOJ5GcI2BF495c4d4a",
+    "user": {
+        "id": 2,
+        "name": "User One",
+        "email": "user1@test.com",
+        "role": "sales",
+        "company_id": 1,
+        "company": "Test Company"
+    }
+}
+
+Create Short URL ---------------------------------------------------------------------------------
+curl --location 'http://127.0.0.1:8000/api/short-urls' \
+--header 'Accept: application/json' \
+--header 'Authorization: Bearer 4|5d3ifdBUebSJEhoWmp4sajrkhK6VJwMOJ5GcI2BF495c4d4a' \
+--header 'Content-Type: application/json' \
+--header 'Cookie: XSRF-TOKEN=eyJpdiI6ImdDd3pCbUYwbS8rK3dOS2NYbFdvNlE9PSIsInZhbHVlIjoieDVYVzlJUjlOVHpBUU10TUNQelkrc0pNTW1oNzZDdXRTUGxUbi9YRFlmRDkxYmc0aWxBbXhobUpXdlRqUWhGSHcrOTdOTUc0cloweXpFdWJ5dmhmUkpzOWZnaDdZRWNSN2JQTm9tSS9YNkF2MVdEUmo4WjdrQ044VytoVVBieVUiLCJtYWMiOiI4ZGNmMGMwOTM4OGVmMDVjZGYzYjViNmVlNWIwYTkzZmUyOWFmZWU4NDVjYjhkZGViMjQ4YWI0MzRkZmM2ODQyIiwidGFnIjoiIn0%3D; url_shortener_session=eyJpdiI6ImErTmVVbllEVkY0WGY1aE1pV1ZkOVE9PSIsInZhbHVlIjoieFUwUU5GM2xhRVZZSm1QUWhBUmhOWTh1N3FhQm5sSW1FcmpuRVpPZW8vczI1bWxMaFljQWI5WC9paXVvVURqTW9DZHlRcmZRVENLYm9MZnhCU2xMMHJXYVFrdWFnU1lOb1RIRGlURStvWk1lalI5bE4wVk8yN0cxQ3VmanR3V0IiLCJtYWMiOiIxZTQzYjBiMDQ2NGU5ODA0Y2ZlYTk3YTIxYTM0MTJlMzZkZDg1NDIyMDU3ZDZmMTNjZTVhZWM1NDk0YTIyMDUzIiwidGFnIjoiIn0%3D' \
+--data '{
+  "original_url": "https://google.com"
+}'
+
+Response -: 
+{
+    "message": "Short URL created successfully.",
+    "short_url": {
+        "id": 1,
+        "title": null,
+        "original_url": "https://google.com",
+        "short_code": "JOtK3H",
+        "short_url": "http://127.0.0.1:8000/s/JOtK3H",
+        "clicks": null,
+        "created_at": "2026-05-19T14:09:17.000000Z"
+    }
+}
+
+URL Resolve Api ----------------------------
+
+curl --location 'http://127.0.0.1:8000/api/resolve/JOtK3H' \
+--header 'Authorization: Bearer 4|5d3ifdBUebSJEhoWmp4sajrkhK6VJwMOJ5GcI2BF495c4d4a' \
+--header 'Accept: application/json' \
+--header 'Cookie: XSRF-TOKEN=eyJpdiI6ImdDd3pCbUYwbS8rK3dOS2NYbFdvNlE9PSIsInZhbHVlIjoieDVYVzlJUjlOVHpBUU10TUNQelkrc0pNTW1oNzZDdXRTUGxUbi9YRFlmRDkxYmc0aWxBbXhobUpXdlRqUWhGSHcrOTdOTUc0cloweXpFdWJ5dmhmUkpzOWZnaDdZRWNSN2JQTm9tSS9YNkF2MVdEUmo4WjdrQ044VytoVVBieVUiLCJtYWMiOiI4ZGNmMGMwOTM4OGVmMDVjZGYzYjViNmVlNWIwYTkzZmUyOWFmZWU4NDVjYjhkZGViMjQ4YWI0MzRkZmM2ODQyIiwidGFnIjoiIn0%3D; url_shortener_session=eyJpdiI6ImErTmVVbllEVkY0WGY1aE1pV1ZkOVE9PSIsInZhbHVlIjoieFUwUU5GM2xhRVZZSm1QUWhBUmhOWTh1N3FhQm5sSW1FcmpuRVpPZW8vczI1bWxMaFljQWI5WC9paXVvVURqTW9DZHlRcmZRVENLYm9MZnhCU2xMMHJXYVFrdWFnU1lOb1RIRGlURStvWk1lalI5bE4wVk8yN0cxQ3VmanR3V0IiLCJtYWMiOiIxZTQzYjBiMDQ2NGU5ODA0Y2ZlYTk3YTIxYTM0MTJlMzZkZDg1NDIyMDU3ZDZmMTNjZTVhZWM1NDk0YTIyMDUzIiwidGFnIjoiIn0%3D'
+
+Response -: {
+    "original_url": "https://google.com",
+    "redirect": true
 }
